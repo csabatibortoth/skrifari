@@ -5,17 +5,19 @@ Skrifari includes or may distribute third-party software and materials. Each com
 | Component                | Version                                                                                            | License / SPDX ID | Source                                      |
 | ------------------------ | -------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
 | Athena UI (athena-ui-js) | 2.13.0 (pin with ^2.13.0, update deliberately; copyright (c) 2018 Csaba Tóth; verified 2026-11-27) | MIT               | https://github.com/csabatibortoth/athena-ui |
+| @fastify/cookie          | ^11                                                                                                | MIT               | https://github.com/fastify/fastify-cookie   |
+| @fastify/static          | ^10                                                                                                | MIT               | https://github.com/fastify/fastify-static   |
+| bullmq                   | ^6                                                                                                 | MIT               | https://github.com/taskforcesh/bullmq       |
 | fastify                  | ^5                                                                                                 | MIT               | https://github.com/fastify/fastify          |
-| mongoose                 | ^8                                                                                                 | MIT               | https://github.com/Automattic/mongoose      |
 | ioredis                  | ^5                                                                                                 | MIT               | https://github.com/redis/ioredis            |
+| mongoose                 | ^8                                                                                                 | MIT               | https://github.com/Automattic/mongoose      |
 | vitest (dev only)        | ^5                                                                                                 | MIT               | https://github.com/vitest-dev/vitest        |
 | eslint (dev only)        | ^9                                                                                                 | MIT               | https://github.com/eslint/eslint            |
 | prettier (dev only)      | ^3                                                                                                 | MIT               | https://github.com/prettier/prettier        |
-| [Other component]        | [Version]                                                                                          | [SPDX ID]         | [Project URL]                               |
 
-For Athena UI, include the exact MIT license and copyright notice from the version distributed with Skrifari, following the dependency's distribution requirements.
+The licence texts of everything that ships (these components and what they depend on) are collected into `THIRD_PARTY_LICENSES.txt` in every release archive and container image (`scripts/third-party-licenses.mjs`, which stops on a licence it does not know). Athena UI's MIT licence and copyright notice are among them.
 
-This file is informational and does not change the license terms of any third-party component. Regenerate the dependency rows from `package-lock.json` before each release and audit fonts, icons, images, templates, and other bundled assets by hand.
+This file is informational and does not change the license terms of any third-party component. A test fails when a direct dependency is missing from this table; before each release audit fonts, icons, images, templates, and other bundled assets by hand.
 
 ## Licence audit (2026-11-24, M1)
 

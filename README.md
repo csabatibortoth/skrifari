@@ -31,6 +31,35 @@ docker compose up --build   # the whole stack (needs REDIS_PASSWORD and SKRIFARI
 
 Environment variables are loaded by your shell or process manager (the API does not read `.env` itself; use `node --env-file=.env` if you want that).
 
+## Install a release
+
+A release is `skrifari-<version>.tar.gz` with a `.sha256` file. It needs Node.js 24.7 or later, MongoDB and Redis.
+
+```
+sha256sum -c skrifari-<version>.tar.gz.sha256
+tar xzf skrifari-<version>.tar.gz && cd skrifari-<version>
+npm ci --omit=dev --ignore-scripts
+export SKRIFARI_HOST=127.0.0.1 SKRIFARI_MONGODB_URI=mongodb://127.0.0.1:27017/skrifari SKRIFARI_REDIS_URL=redis://127.0.0.1:6379
+export SKRIFARI_SESSION_SECRET="$(openssl rand -base64 48)"     # keep it: a new secret signs everybody out
+npm run migrate
+printf '%s' 'a long password' | npm run create-admin -w @skrifari/api -- you@example.com "Your Name"
+npm start                                                       # http://127.0.0.1:3000/health  /ready  /admin/
+```
+
+Put a TLS reverse proxy in front of it: the session cookie is `Secure`.
+
+With Docker instead: set `REDIS_PASSWORD` and `SKRIFARI_SESSION_SECRET` in `.env`, then
+
+```
+docker compose up --build -d
+docker compose exec api node apps/api/src/database/migrate-cli.js
+printf '%s' 'a long password' | docker compose exec -T api node apps/api/src/cli/create-admin.js you@example.com "Your Name"
+```
+
+## Build a release
+
+On a clean work tree after `npm ci`: `node scripts/release.mjs` writes the archive and its checksum to `dist/`. It takes committed files only.
+
 ## Configuration fails closed
 
 `NODE_ENV` unset means production. In production the API refuses to start unless `SKRIFARI_HOST`, `SKRIFARI_MONGODB_URI`, `SKRIFARI_REDIS_URL`

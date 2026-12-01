@@ -2,3 +2,5 @@ node_modules
 package-lock.json
 LICENSE
 NOTICE
+dist/
+THIRD_PARTY_LICENSES.txt
