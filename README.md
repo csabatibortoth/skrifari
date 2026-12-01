@@ -3,7 +3,7 @@
 A headless, API-first, multi-site CMS. JavaScript only (ES modules + JSDoc), Fastify, MongoDB, Redis. Apache-2.0.
 The admin UI will be built on [Athena UI](https://github.com/csabatibortoth/athena-ui) (MIT, a versioned npm dependency).
 
-**Status: pre-release, milestone M1 (foundation) in progress.** See `LICENSE`, `NOTICE`, `TRADEMARKS.md`, `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`.
+**Status: 0.1.0, the first release, for development and evaluation. Not yet recommended for production.** See `LICENSE`, `NOTICE`, `TRADEMARKS.md`, `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`.
 
 ## Layout
 
