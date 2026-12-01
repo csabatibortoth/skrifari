@@ -45,6 +45,9 @@ it is), writes `/etc/skrifari/skrifari.env` with new secrets, sets up the harden
 `--redis-url` use external services. `sudo deploy/update.sh` from a newer version backs up, switches over and goes back by itself when the
 new version does not become ready (database migrations are not undone). `sudo deploy/uninstall.sh` removes the service and keeps the data.
 
+Automatic deployment (a development server with a CI runner): `sudo deploy/setup-ci-deploy.sh --repo https://git.example/you/skrifari.git`
+once; the CI job then runs `sudo -n /usr/local/sbin/skrifari-deploy`, which fetches the branch itself and runs the update. Nothing fetched runs as root: run the setup again when the scripts in `deploy/` change. Whoever can push to that branch still decides what the service runs, so protect it.
+
 HTTPS is the job of a reverse proxy; allow the API port only from it. For nginx:
 
 ```

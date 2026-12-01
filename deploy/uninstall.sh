@@ -10,7 +10,8 @@ case "${1:-}" in -y | --yes) ASSUME_YES=1 ;; "") ;; *) die "usage: sudo deploy/u
 need_root
 confirm "Remove the Skrifari service and $OPT? The database, $ETC and $BACKUPS stay." || die "nothing removed"
 systemctl disable --now "$SERVICE" 2>/dev/null || true
-rm -f "$UNIT"
+rm -f "$UNIT" /usr/local/sbin/skrifari-deploy /etc/sudoers.d/skrifari-deploy
+rm -rf /usr/local/lib/skrifari-deploy
 systemctl daemon-reload
 rm -rf "${OPT:?}"
 info "removed. Kept: the database, $ETC (settings with secrets), $BACKUPS. Delete them yourself when you are sure."

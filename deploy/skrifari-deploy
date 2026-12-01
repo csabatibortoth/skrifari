@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Copyright 2026 Csaba Tóth
+# SPDX-License-Identifier: Apache-2.0
+# Installed as /usr/local/sbin/skrifari-deploy (root only) by setup-ci-deploy.sh. Updates this server to the newest commit of the branch
+# in /etc/skrifari/deploy.conf. It takes NO arguments and fetches the code ITSELF, so the job that starts it (through sudo) cannot choose
+# what is deployed. Nothing that was fetched runs as root: the update scripts and the service file are the copies installed by
+# setup-ci-deploy.sh (run that again when they change); the fetched code is installed and run as the service user only.
+set -Eeuo pipefail
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+[ $# -eq 0 ] || { echo "error: this command takes no arguments" >&2; exit 2; }
+[ "$(id -u)" = 0 ] || { echo "error: run as root" >&2; exit 1; }
+CONF=/etc/skrifari/deploy.conf
+TOKEN=/etc/skrifari/deploy-token
+REPO=$(sed -n 's/^REPO=//p' "$CONF")
+BRANCH=$(sed -n 's/^BRANCH=//p' "$CONF")
+[ -n "$REPO" ] && [ -n "$BRANCH" ] || { echo "error: REPO and BRANCH are needed in $CONF" >&2; exit 1; }
+[ -L /opt/skrifari/current ] || { echo "error: Skrifari is not installed yet: run deploy/install.sh first" >&2; exit 1; }
+exec 8>/run/skrifari-deploy.lock
+flock -w 600 8 || { echo "error: another deployment is still running" >&2; exit 1; }
+work=$(mktemp -d /var/tmp/skrifari-deploy.XXXXXX)
+trap 'rm -rf "${work:?}"' EXIT
+# the token is read by a credential helper: it is on no command line and in no git configuration
+export GIT_TERMINAL_PROMPT=0 TOKEN
+git -c credential.helper= -c credential.helper='!f() { echo username=deploy; echo "password=$(cat "$TOKEN")"; }; f' \
+  clone --quiet --depth 1 --single-branch --branch "$BRANCH" "$REPO" "$work/src"
+commit=$(git -C "$work/src" rev-parse HEAD)
+if [ "$(cat /opt/skrifari/current/REVISION 2>/dev/null || true)" = "$commit" ]; then
+  echo "already running $commit"
+  exit 0
+fi
+echo "deploying $BRANCH $commit"
+rm -rf "${work:?}/src/REVISION" # whatever the repository holds under this name, a link included
+printf '%s\n' "$commit" >"$work/src/REVISION"
+/usr/local/lib/skrifari-deploy/update.sh --source "$work/src"
+echo "deployed $commit"

@@ -41,6 +41,9 @@ done
 [[ "$PORT" =~ ^[0-9]+$ ]] && [ "$PORT" -ge 1024 ] && [ "$PORT" -le 65535 ] || die "--port must be from 1024 to 65535"
 [ -z "$MONGO_URI" ] || [ "$MONGO_AUTH" = 0 ] || die "--mongo-auth is for the local MongoDB, not together with --mongo-uri"
 need_root
+# the password is asked FIRST, before anything is installed: a wrong one must not leave a half finished installation
+password=''
+[ -z "$ADMIN_EMAIL" ] || ask_password password "$ADMIN_EMAIL"
 [ ! -e "$OPT/current" ] || die "Skrifari is installed already: use deploy/update.sh"
 . /etc/os-release
 case "$ID:$VERSION_CODENAME" in debian:trixie | debian:bookworm | ubuntu:noble) ;; *) die "supported: Debian 12 and 13, Ubuntu 24.04 (found $ID $VERSION_CODENAME)" ;; esac
@@ -65,8 +68,8 @@ if [ "$found" != "$NODE_MAJOR" ]; then
   fi
   info "Node.js $NODE_MAJOR"
   add_repo skrifari-nodesource https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key "https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main"
-  # the NodeSource package must win over a newer or distribution version
-  printf 'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 1001\n' >/etc/apt/preferences.d/skrifari-nodejs
+  # this major version must win over a newer one: also one from NodeSource itself (its other series are the same origin)
+  printf 'Package: nodejs\nPin: version %s.*\nPin-Priority: 1001\n' "$NODE_MAJOR" >/etc/apt/preferences.d/skrifari-nodejs
   apt-get update -qq
   apt-get install -y -qq --allow-downgrades nodejs >/dev/null
   [ "$(node_major)" = "$NODE_MAJOR" ] || die "Node.js $NODE_MAJOR did not become the node in use ($(command -v node): $(node -v))"
@@ -154,13 +157,14 @@ systemctl restart "$SERVICE"
 healthy 60 || die "the service does not become ready: journalctl -u $SERVICE -n 50"
 
 if [ -n "$ADMIN_EMAIL" ]; then
-  if [ -t 0 ]; then
-    read -r -s -p "Password for $ADMIN_EMAIL: " password; echo
+  if printf '%s' "$password" | run_in_release "$dir" node apps/api/src/cli/create-admin.js "$ADMIN_EMAIL" "$ADMIN_NAME"; then
+    :
   else
-    read -r password
+    warn "the administrator was NOT created. Everything else is installed: run   sudo $HERE/create-admin.sh $ADMIN_EMAIL"
   fi
-  printf '%s' "$password" | run_in_release "$dir" node apps/api/src/cli/create-admin.js "$ADMIN_EMAIL" "$ADMIN_NAME"
   unset password
+else
+  warn "no administrator yet: run   sudo $HERE/create-admin.sh <e-mail>"
 fi
 info "installed: http://$HOST:$PORT/ready answers. Settings: $ENV_FILE"
 [ "$HOST" = 127.0.0.1 ] || warn "the API is reachable on $HOST:$PORT over plain HTTP: allow that port only from your reverse proxy (firewall)"

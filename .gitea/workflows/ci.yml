@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # a running deployment must not be cut off by the next push
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -48,3 +48,19 @@ jobs:
       - run: npm test
       - run: npm run test:e2e
       - run: npm audit --audit-level=high
+
+  # develop only, after the checks passed: update the development server (set up once with deploy/setup-ci-deploy.sh). The job only
+  # STARTS the root-owned command; that command fetches the code itself.
+  deploy-dev:
+    needs: check
+    if: github.ref == 'refs/heads/develop'
+    runs-on: dev-1
+    timeout-minutes: 20
+    steps:
+      - name: Deploy
+        run: sudo -n /usr/local/sbin/skrifari-deploy
+      - name: Check the running service
+        run: |
+          address="http://192.168.2.190:3000"
+          for p in /health /ready /admin/; do curl -fsS --max-time 10 -o /dev/null "$address$p" && echo "ok $p"; done
+          echo "running: $(cat /opt/skrifari/current/REVISION)"

@@ -15,6 +15,7 @@ MONGODB_SERIES=9.0
 MONGODB_KEY_URL=https://pgp.mongodb.com/server-9.asc
 KEEP_RELEASES=3
 ASSUME_YES=${ASSUME_YES:-0}
+MIN_PASSWORD_LENGTH=12 # the same as the API's password policy
 
 info() { printf '==> %s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -27,6 +28,22 @@ confirm() { # confirm "question": yes, or -y; without a terminal and without -y 
   read -r -p "$1 [y/N] " answer
   [ "$answer" = y ] || [ "$answer" = Y ]
 }
+ask_password() { # ask_password VARIABLE for-whom : hidden, twice and with the minimum length, or one line from standard input
+  local __name=$1 first second
+  if [ -t 0 ]; then
+    while :; do
+      read -r -s -p "Password for $2 (at least $MIN_PASSWORD_LENGTH characters): " first; echo
+      if [ "${#first}" -lt "$MIN_PASSWORD_LENGTH" ]; then echo "Too short: at least $MIN_PASSWORD_LENGTH characters." >&2; continue; fi
+      read -r -s -p "Again: " second; echo
+      [ "$first" = "$second" ] && break
+      echo "The two passwords differ." >&2
+    done
+  else
+    read -r first
+    [ "${#first}" -ge "$MIN_PASSWORD_LENGTH" ] || die "the password needs at least $MIN_PASSWORD_LENGTH characters"
+  fi
+  printf -v "$__name" '%s' "$first"
+}
 env_get() { sed -n "s/^$1=//p" "$ENV_FILE" | head -n 1; }
 node_major() { command -v node >/dev/null 2>&1 && node -p 'process.versions.node.split(".")[0]' || echo none; }
 
@@ -38,7 +55,8 @@ build_release() { # build_release SOURCE_DIR -> prints the new release directory
   dir="$OPT/releases/$(date -u +%Y%m%d-%H%M%S)-$$"
   mkdir -p "$dir"
   tar -C "$source" --exclude=node_modules --exclude=.git --exclude='.env' --exclude='.env.*' --exclude=coverage --exclude=dist --exclude=test-results --exclude=tests --exclude='apps/*/test' -cf - . | tar -C "$dir" -xf -
-  [ -f "$source/.env.example" ] && cp "$source/.env.example" "$dir/"
+  # the source may come from a repository: nothing in it is followed as a link by root
+  if [ -f "$source/.env.example" ] && [ ! -L "$source/.env.example" ]; then cp "$source/.env.example" "$dir/"; fi
   chown -R "$SERVICE_USER:$SERVICE_USER" "$dir"
   info "installing the packages (production only)" >&2
   (cd "$dir" && runuser -u "$SERVICE_USER" -- env HOME="$dir/.home" npm ci --omit=dev --ignore-scripts --no-audit --no-fund >&2) || { rm -rf "${dir:?}"; die "npm ci failed"; }
