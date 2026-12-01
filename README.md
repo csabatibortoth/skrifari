@@ -31,7 +31,34 @@ docker compose up --build   # the whole stack (needs REDIS_PASSWORD and SKRIFARI
 
 Environment variables are loaded by your shell or process manager (the API does not read `.env` itself; use `node --env-file=.env` if you want that).
 
-## Install a release
+## Install on a server (installer)
+
+Debian 12 or 13, or Ubuntu 24.04. From an unpacked release archive (or a checkout), as root:
+
+```
+sudo deploy/install.sh --host 192.0.2.10 --admin-email you@example.com
+```
+
+It installs Node.js 24 (asks before replacing another version), MongoDB 9.0 and Redis when they are missing (an installed MongoDB is used as
+it is), writes `/etc/skrifari/skrifari.env` with new secrets, sets up the hardened `skrifari` service and creates the first administrator.
+`--mongo-auth` turns on authentication of the local MongoDB (recommended wherever others have access to the machine); `--mongo-uri` and
+`--redis-url` use external services. `sudo deploy/update.sh` from a newer version backs up, switches over and goes back by itself when the
+new version does not become ready (database migrations are not undone). `sudo deploy/uninstall.sh` removes the service and keeps the data.
+
+HTTPS is the job of a reverse proxy; allow the API port only from it. For nginx:
+
+```
+location / {
+    proxy_pass http://192.0.2.10:3000;
+    proxy_set_header Host $host;                  # required: sign-in compares it with the Origin of the browser
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+The API does not trust forwarded headers yet, so the audit log shows the proxy's address.
+
+## Install a release by hand
 
 A release is `skrifari-<version>.tar.gz` with a `.sha256` file. It needs Node.js 24.7 or later, MongoDB and Redis.
 

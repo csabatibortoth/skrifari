@@ -35,3 +35,7 @@ By opening a pull request, you confirm that you have the right to submit the con
 ## Code standards
 
 JavaScript only: ES modules, `.js` files, JSDoc for public interfaces. No TypeScript and no TypeScript build step. Validate all untrusted input at runtime.
+
+## Code of conduct
+
+Everybody taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1). Report problems to info@kernelpanic.xyz.

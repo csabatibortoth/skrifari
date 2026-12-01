@@ -19,10 +19,13 @@ const SHIPPED = [
   'TRADEMARKS.md',
   'README.md',
   'SECURITY.md',
+  'CODE_OF_CONDUCT.md',
+  'CONTRIBUTING.md',
   '.env.example',
   'package.json',
   'package-lock.json',
   'apps',
+  'deploy',
   'scripts/third-party-licenses.mjs',
   ':(exclude,glob)apps/*/test/**',
 ];
