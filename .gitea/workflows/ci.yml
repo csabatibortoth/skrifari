@@ -17,6 +17,8 @@ jobs:
     services:
       mongo:
         image: mongo:8
+        # throwaway test data in memory: the CI disk needs about 100 ms per synced write, tests time out on it
+        options: --tmpfs /data/db
       redis:
         image: redis:7-alpine
     env:
