@@ -4,7 +4,7 @@ Skrifari includes or may distribute third-party software and materials. Each com
 
 | Component                | Version                                                                                            | License / SPDX ID | Source                                      |
 | ------------------------ | -------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
-| Athena UI (athena-ui-js) | 2.13.0 (pin with ^2.13.0, update deliberately; copyright (c) 2018 Csaba Tóth; verified 2026-11-27) | MIT               | https://github.com/csabatibortoth/athena-ui |
+| Athena UI (athena-ui-js) | 2.13.1 (pin with ^2.13.1, update deliberately; copyright (c) 2018 Csaba Tóth; verified 2026-11-27) | MIT               | https://github.com/csabatibortoth/athena-ui |
 | @fastify/cookie          | ^11                                                                                                | MIT               | https://github.com/fastify/fastify-cookie   |
 | @fastify/static          | ^10                                                                                                | MIT               | https://github.com/fastify/fastify-static   |
 | bullmq                   | ^6                                                                                                 | MIT               | https://github.com/taskforcesh/bullmq       |
