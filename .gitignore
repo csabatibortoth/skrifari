@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+coverage/
+dist/
+*.log
+.DS_Store
+test-results/
+playwright-report/
+THIRD_PARTY_LICENSES.txt

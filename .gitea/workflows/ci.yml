@@ -1,0 +1,67 @@
+# Gitea Actions version of .github/workflows/ci.yml (that file stays: it runs on GitHub after the sync, with the pull request DCO check).
+# No third-party actions. Chromium comes from the image local/ci-node24-chromium:1 (built on the Docker runner, see athena-ui/.gitea).
+name: CI
+on:
+  push:
+    branches: [develop, main]
+    tags: ['*']
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false # a running deployment must not be cut off by the next push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: local/ci-node24-chromium:1
+    services:
+      mongo:
+        image: mongo:8
+        # throwaway test data in memory: the CI disk needs about 100 ms per synced write, tests time out on it
+        options: --tmpfs /data/db
+      redis:
+        image: redis:7-alpine
+    env:
+      SKRIFARI_TEST_MONGODB_URI: mongodb://mongo:27017
+      SKRIFARI_TEST_REDIS_URL: redis://redis:6379
+      PLAYWRIGHT_CHROMIUM: /usr/bin/chromium
+    steps:
+      - name: Fetch the pushed commit
+        env:
+          GIT_TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git -c credential.helper='!f() { echo username=ci; echo "password=$GIT_TOKEN"; }; f' \
+            fetch -q --tags https://git.toth.casa/tothcsaba/skrifari.git "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git rev-parse HEAD
+      - name: Wait for MongoDB and Redis (fail, do not let tests skip)
+        run: |
+          for target in mongo:27017 redis:6379; do
+            node -e 'const [h,p]=process.argv[1].split(":");let n=0;const t=()=>require("net").connect(+p,h).on("connect",()=>process.exit(0)).on("error",()=>++n>60?process.exit(1):setTimeout(t,1000));t()' "$target"
+          done
+      - name: Tool versions
+        run: node --version; npm --version; chromium --version
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm audit --audit-level=high
+
+  # develop only, after the checks passed: update the development server (set up once with deploy/setup-ci-deploy.sh). The job only
+  # STARTS the root-owned command; that command fetches the code itself.
+  deploy-dev:
+    needs: check
+    if: github.ref == 'refs/heads/develop'
+    runs-on: dev-1
+    timeout-minutes: 20
+    steps:
+      - name: Deploy
+        run: sudo -n /usr/local/sbin/skrifari-deploy
+      - name: Check the running service
+        run: |
+          address="http://192.168.2.190:3000"
+          for p in /health /ready /admin/; do curl -fsS --max-time 10 -o /dev/null "$address$p" && echo "ok $p"; done
+          echo "running: $(cat /opt/skrifari/current/REVISION)"
