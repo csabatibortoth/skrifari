@@ -1,11 +1,11 @@
 {
   "name": "@skrifari/admin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
   "description": "The Skrifari admin app: plain ES modules on Athena UI, no build step. Served by the API under /admin/.",
   "dependencies": {
-    "athena-ui-js": "^2.13.1"
+    "athena-ui-js": "^2.14.0"
   }
 }

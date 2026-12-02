@@ -1,18 +1,35 @@
 // Copyright 2026 Csaba Tóth
 // SPDX-License-Identifier: Apache-2.0
 // The shell of the admin: header menu, router, sign-in state. Pages are loaded when first visited.
-import { createApp, createRouter, createAuthState, generateMenu, showToast, el } from '/admin/athena/athena-ui.js';
+import {
+  createApp,
+  createRouter,
+  createAuthState,
+  createThemeManager,
+  generateMenu,
+  showToast,
+  el,
+} from '/admin/athena/athena-ui.js';
 import { session } from '/admin/api-client.js';
 
 const app = await createApp({
   root: '#app',
   theme: { id: 0 },
   config: {
+    bordered: false,
     generateHeadercontent: false,
     generateFooter: false,
     generateWrappercontent: false,
     header_title_text: 'Skrifari',
   },
+});
+
+// The theme and the mode (light, dark, like the system) are on <html> before the first paint (theme-boot.js); the manager keeps them right when the
+// system changes while the page is open. The colours are in admin.css.
+createThemeManager({
+  themes: [{ id: 'skrifari', name: 'Skrifari' }],
+  storageKey: 'skrifari.appearance',
+  themeColorVariable: '--athena-surface',
 });
 
 // The UI's copy of "who am I" (memory only). The server decides what a person may do: this only drives menus and route guards.
