@@ -24,6 +24,7 @@ export default async function users(_context, { app, auth }) {
           caption: 'Users',
           filter: true,
           density: 'compact',
+          stack: true, // a phone shows every row as a card with the column names (SKR-79)
           columns: [
             { key: 'email', label: 'E-mail' },
             { key: 'name', label: 'Name' },

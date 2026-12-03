@@ -23,6 +23,7 @@ export default async function sites(_context, { app, auth }) {
           caption: 'Sites',
           filter: true,
           density: 'compact',
+          stack: 900, // narrower than this (phones, tablets) every row is a card with the column names: long names and slugs need the room (SKR-79)
           columns: [
             { key: 'name', label: 'Name' },
             { key: 'slug', label: 'Slug' },

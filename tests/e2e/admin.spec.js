@@ -93,3 +93,42 @@ test('the admin app and the library come with a strict Content-Security-Policy',
   expect((await request.get('/admin/athena/athena-ui.js')).status()).toBe(200);
   expect((await request.get('/admin/../package.json')).status()).not.toBe(200);
 });
+
+// SKR-79 and SKR-80: on a phone the tables are cards (nothing scrolls sideways) and every control is 44 x 44 px for a finger
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 800 }, isMobile: true, hasTouch: true });
+  test('the tables are cards, nothing scrolls sideways, and the controls are big enough for a finger', async ({
+    page,
+  }) => {
+    await page.goto('/admin/#/login');
+    await page.getByLabel(/e-?mail/i).fill(E2E_EMAIL);
+    await page
+      .getByLabel(/password/i)
+      .first()
+      .fill(E2E_PASSWORD);
+    await page.getByRole('button', { name: 'Login' }).click();
+    await expect(page.getByRole('heading', { name: 'Overview', level: 1 })).toBeVisible();
+    for (const route of ['sites', 'languages', 'users', 'audit']) {
+      await page.goto(`/admin/#/${route}`);
+      await expect(page.locator('.athena-table-wrapper.is-stacked tbody tr').first()).toBeVisible(); // the first test made a site and a language
+      const found = await page.evaluate(() => {
+        const shown = (e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
+        const small = [...document.querySelectorAll('#app button, #app a[href], #app input, #app select')]
+          .filter(shown)
+          .map((e) => ({ e, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.width < 44 || r.height < 44)
+          .map(
+            ({ e, r }) =>
+              `${e.localName} "${(e.textContent || e.getAttribute('aria-label') || '').trim()}" ${r.width}x${r.height}`,
+          );
+        const table = document.querySelector('.athena-table-wrapper');
+        return {
+          page: document.documentElement.scrollWidth - innerWidth,
+          table: table.scrollWidth - table.clientWidth,
+          small,
+        };
+      });
+      expect(found, route).toEqual({ page: 0, table: 0, small: [] });
+    }
+  });
+});

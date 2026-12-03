@@ -154,3 +154,37 @@ textarea {
   flex: 1 1 0;
   min-width: 0;
 }
+/* a word longer than its tab (the name of the person on the account tab) breaks inside the tab, it does not run off the screen (SKR-80) */
+.athena-menu-responsive.is-tabs .menu-control {
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+/* A finger needs 44 x 44 px (SKR-80). Only on a touch screen: with a mouse the compact sizes stay (above the 24 px of WCAG 2.2, 2.5.8).
+   Athena UI 2.14 makes only a few of its controls this big; these are the ones the admin uses. */
+@media (pointer: coarse) {
+  .athena-button,
+  .athena-menu .menu-control,
+  input:not([type='checkbox']):not([type='radio']),
+  select {
+    min-height: 44px;
+  }
+  .skrifari-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .athena-button,
+  .dialog-close,
+  .alert-close {
+    min-width: 44px;
+  }
+  .dialog-close,
+  .alert-close {
+    min-height: 44px;
+  }
+  .athena-table th.sortable {
+    height: 44px;
+  }
+}

@@ -22,6 +22,7 @@ export default async function languages(_context, { app, auth }) {
           caption: 'Languages',
           filter: true,
           density: 'compact',
+          stack: true, // a phone shows every row as a card with the column names (SKR-79)
           columns: [
             { key: 'tag', label: 'Tag' },
             { key: 'name', label: 'Name' },
